@@ -230,10 +230,6 @@ struct mem_cgroup {
 	/* Range enforcement for interrupt charges */
 	struct work_struct high_work;
 
-#if defined(CONFIG_MEMCG_KMEM) && defined(CONFIG_ZSWAP)
-	unsigned long zswap_max;
-#endif
-
 	unsigned long soft_limit;
 
 	/* vmpressure notifications */
@@ -337,7 +333,11 @@ struct mem_cgroup {
 #endif
 
 	// These must be before the flexible array member nodeinfo below
+#if defined(CONFIG_MEMCG_KMEM) && defined(CONFIG_ZSWAP)
+	ANDROID_BACKPORT_USE(1, unsigned long zswap_max);
+#else
 	ANDROID_BACKPORT_RESERVE(1);
+#endif
 	ANDROID_BACKPORT_RESERVE(2);
 	ANDROID_OEM_DATA_ARRAY(1, 2);
 

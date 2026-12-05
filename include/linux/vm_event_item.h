@@ -145,11 +145,7 @@ enum vm_event_item { PGPGIN, PGPGOUT, PSWPIN, PSWPOUT,
 #ifdef CONFIG_KSM
 		COW_KSM,
 #endif
-#ifdef CONFIG_ZSWAP
-		ZSWPIN,
-		ZSWPOUT,
-		ZSWPWB,
-#endif
+/* Keep vm_event_item layout unchanged for GKI vm_event_states KMI (oplus_bsp_hybridswap_zram.ko). */
 #ifdef CONFIG_X86
 		DIRECT_MAP_LEVEL2_SPLIT,
 		DIRECT_MAP_LEVEL3_SPLIT,
