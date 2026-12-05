@@ -1401,6 +1401,7 @@ bool zswap_load(struct folio *folio)
 	int type = swp_type(swp);
 	pgoff_t offset = swp_offset(swp);
 	struct page *page = &folio->page;
+	bool swapcache = folio_test_swapcache(folio);
 	struct zswap_tree *tree = zswap_trees[type];
 	struct zswap_entry *entry;
 	struct scatterlist input, output;
@@ -1470,7 +1471,11 @@ bool zswap_load(struct folio *folio)
 stats:
 freeentry:
 	spin_lock(&tree->lock);
-	if (ret && zswap_exclusive_loads_enabled) {
+	/*
+	 * Only drop entry on exclusive load when reading into swapcache (SWP_SYNCHRONOUS_IO fix).
+	 * https://android.googlesource.com/kernel/common/+/refs/heads/android16-6.12/mm/zswap.c#1606
+	 */
+	if (ret && zswap_exclusive_loads_enabled && swapcache) {
 		zswap_invalidate_entry(tree, entry);
 		folio_mark_dirty(folio);
 	} else if (entry->length) {
